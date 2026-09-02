@@ -162,10 +162,42 @@ int save_video()
     return 1;
 }
 
+int crop_video()
+{
+    cv::VideoCapture videoCapture("lib/vid/F1_1080_1920_60fps.mp4");
+    
+    cv::Mat mat;
+   
+    int fourcc_new = cv::VideoWriter::fourcc('h', 'v', 'c', '1');
+
+    cv::Size new_size(200, 200);
+
+    cv::VideoWriter writer = cv::VideoWriter("lib/vid/F1_200_200_60fps_h265_Cropped.mp4", fourcc_new, 60, new_size);
+    
+    
+    while(videoCapture.isOpened()) {
+        bool successRead = videoCapture.read(mat);
+        if(successRead == true){
+
+            cv::Mat matNew = mat(cv::Range(1050,1250),cv::Range(550,750));      
+            writer.write(matNew);   
+        } 
+        if (successRead== false)
+        {
+          std::cout << "end of video" << std::endl;
+          break;
+        }
+    }
+    videoCapture.release();
+    writer.release();
+    return 1;
+}
+
 int main(void)
 {
 //    open_image();
 //    open_video(); 
-    save_video();
+//    save_video();
+    crop_video();    
     return 0;
 }
