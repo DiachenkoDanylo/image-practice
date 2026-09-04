@@ -1,4 +1,5 @@
 #include <iostream>
+#include <opencv2/core/mat.hpp>
 #include <opencv2/core/types.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
@@ -97,6 +98,7 @@ int open_video()
         return 0;
 }
 
+//getting codec name
 std::string getCodecName(double fourcc) {
     int code = static_cast<int>(fourcc);
     
@@ -112,6 +114,8 @@ std::string getCodecName(double fourcc) {
     return std::string(fourcc_str);
 }
 
+
+//saving video
 int save_video()
 {
     cv::VideoCapture videoCapture("lib/vid/F1_1080_1920_60fps.mp4");
@@ -162,6 +166,7 @@ int save_video()
     return 1;
 }
 
+//cropping video
 int crop_video()
 {
     cv::VideoCapture videoCapture("lib/vid/F1_1080_1920_60fps.mp4");
@@ -193,11 +198,62 @@ int crop_video()
     return 1;
 }
 
+
+//rotation 
+int rotate_video()
+{
+    cv::VideoCapture videoCapture("lib/vid/F1_270_480_60fps_h265.mp4");
+    int fourcc_new = cv::VideoWriter::fourcc('h', 'v', 'c', '1');
+    //cv::Size size(videoCapture.get(cv::CAP_PROP_FRAME_WIDTH), videoCapture.get(cv::CAP_PROP_FRAME_HEIGHT));
+     
+    cv::Size size = cv::Size(270, 480);
+    cv::VideoWriter writer = cv::VideoWriter("lib/vid/F1_270_480_60fps_h265_Rotated_non_stop.mp4",
+            fourcc_new, 60, size);
+
+    double angle = 45.0;
+    cv::Mat matrix;
+    
+    while(videoCapture.isOpened()) {
+        bool success = videoCapture.read(matrix);
+        cv::Point2f center((matrix.cols - 1) / 2.0, (matrix.rows - 1) / 2.0);
+        
+        if(success == true) {
+            cv::Mat rotation_matrix = cv::getRotationMatrix2D(center, angle, 1.0);
+            cv::Mat rotated_image;
+            cv::warpAffine(matrix, rotated_image, rotation_matrix, matrix.size());
+            angle++;
+            //imshow("Rotated image", rotated_image);
+            writer.write(rotated_image);        
+        }
+        if (success == false)
+        {
+          std::cout << "end of video" << std::endl;
+          break;
+        }
+    }
+    videoCapture.release();
+    writer.release();
+    //cv::destroyAllWindows();
+    return 1;
+}
+
+
 int main(void)
 {
 //    open_image();
 //    open_video(); 
 //    save_video();
-    crop_video();    
+//    crop_video();    
+    rotate_video(); 
     return 0;
 }
+
+
+
+
+
+
+
+
+
+
