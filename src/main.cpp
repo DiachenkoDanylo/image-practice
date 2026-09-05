@@ -1,3 +1,4 @@
+#include <cstdio>
 #include <iostream>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/core/types.hpp>
@@ -237,6 +238,35 @@ int rotate_video()
     return 1;
 }
 
+//drow on image
+int draw_on_video()
+{
+    cv::VideoCapture videoCapture("lib/vid/F1_1080_1920_60fps.mp4");
+    int fourcc_new = cv::VideoWriter::fourcc('h', 'v', 'c', '1');
+    cv::Size size = cv::Size(270, 480);
+
+    cv::VideoWriter writer = cv::VideoWriter("lib/vid/F1_270_480_60fps_h265_draw.mp4",
+            fourcc_new, 60, size);
+    
+    while(videoCapture.isOpened()) {
+        cv::Mat matrix;
+        bool success = videoCapture.read(matrix);
+        if(success == true) {
+            cv::Mat drawMatrix = matrix.clone();
+            cv::resize(matrix, drawMatrix , size); 
+            cv::Point pointA(100, 100);
+            cv::Point pointB(400, 400);
+            cv::rectangle(drawMatrix, pointA, pointB, cv::Scalar(255, 0, 255),
+                    5, 8, 0);
+            writer.write(drawMatrix); 
+        } else {
+            std::cout << "end of video" << std::endl;
+            break;
+        }
+    }
+    return 1;
+}
+
 
 int main(void)
 {
@@ -244,7 +274,8 @@ int main(void)
 //    open_video(); 
 //    save_video();
 //    crop_video();    
-    rotate_video(); 
+//    rotate_video(); 
+    draw_on_video();
     return 0;
 }
 
